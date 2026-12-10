@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownRight, ArrowRight, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleAlert,
-  CircleCheck, ClipboardList, Download, GitBranch, Info, Languages, Layers3, ShieldCheck, SlidersHorizontal,
+  CircleCheck, ClipboardList, Download, GitBranch, Info, Languages, Layers3, RotateCcw, ShieldCheck, SlidersHorizontal,
   Table2, Wallet, X,
 } from 'lucide-react';
 import BalanceChart from './BalanceChart.jsx';
@@ -307,13 +307,16 @@ export default function App() {
             <Languages size={17} /> <span lang={nextLanguage}>{nextLanguageLabel}</span>
           </button>
           <div className="header-actions">
-            <div className="scenario-control">
-              <Layers3 size={16} className="scenario-icon" />
-              <select aria-label={t('scenario')} title={t(conservative ? 'delayedReceipts' : 'studio')} value={scenario} onChange={event => setScenario(event.target.value)}>
-                <option value="baseline">{t('baseline')}</option>
-                <option value="conservative">{t('conservative')}</option>
-              </select>
-              <ChevronDown size={15} className="scenario-chevron" />
+            <div className="scenario-actions">
+              <div className="scenario-control">
+                <Layers3 size={16} className="scenario-icon" />
+                <select aria-label={t('scenario')} title={t(conservative ? 'delayedReceipts' : 'studio')} value={scenario} onChange={event => setScenario(event.target.value)}>
+                  <option value="baseline">{t('baseline')}</option>
+                  <option value="conservative">{t('conservative')}</option>
+                </select>
+                <ChevronDown size={15} className="scenario-chevron" />
+              </div>
+              <button type="button" className="secondary-button preset-trigger" onClick={resetSample}><RotateCcw size={16} /> {t('loadSample')}</button>
             </div>
             <button type="button" className="primary-button ledger-trigger" onClick={() => dialogRef.current.showModal()}><ClipboardList size={17} /> {t('ledger')}</button>
           </div>

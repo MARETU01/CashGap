@@ -85,9 +85,9 @@ function orderTiming(order) {
 }
 
 function comparisonHorizon(scenario, orders) {
-  // Recurring expenses are expanded after the finite cash events establish the horizon.
+  // Include each expense's first charge before expanding recurrences inside the horizon.
   const finiteWeeks = [
-    ...scenario.expenses.filter(item => item.frequency === 'once' && item.amount).map(item => item.firstWeek),
+    ...scenario.expenses.filter(item => item.amount).map(item => item.firstWeek),
     ...scenario.receivables.filter(item => item.amount).map(item => item.arrivalWeek),
   ];
   for (const order of orders) {

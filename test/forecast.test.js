@@ -15,7 +15,7 @@ test('the default demo matches the 16-week ledger and the negotiation thresholds
   assert.deepEqual([result.outcomes.b.low.balance, result.outcomes.b.ending], [860_000, 860_000]);
   assert.deepEqual([result.outcomes.both.gap.week, result.outcomes.both.gap.amount], [14, 80_000]);
   assert.equal(result.outcomes.stagger, null);
-  assert.match(result.stagger.reason, /第 14 周.*社保、吃饭/);
+  assert.equal(result.stagger.reason, '即使 B 已回款 ¥10,000，所有候选安排仍出现缺口，最晚在第 14 周首次跌破安全余额，当周支出包括社保、吃饭。');
   assert.deepEqual(result.negotiation, { minPrepay: 40, term: 49, termIndependent: false });
 });
 
@@ -40,6 +40,22 @@ test('stagger cannot stop evaluating before a later cash event in the shared win
   assert.equal(result.horizon, 12);
   assert.equal(result.outcomes.stagger, null);
   assert.match(result.stagger.reason, /第 12 周.*设备维护/);
+});
+
+test('the first charge of a late recurring expense extends the comparison window', () => {
+  const result = forecast({
+    ...SAMPLE,
+    cash: 7_000,
+    safety: 7_000,
+    receivables: [],
+    expenses: [{ name: '房租', amount: 1_000, frequency: 'every4weeks', firstWeek: 12 }],
+    orders: SAMPLE.orders.map(order => ({ ...order, amount: 0, upfrontCost: 0 })),
+  });
+  assert.equal(result.horizon, 12);
+  assert.equal(result.outcomes.baseline.feasible, false);
+  assert.deepEqual([result.outcomes.baseline.gap.week, result.outcomes.baseline.gap.amount], [12, 100_000]);
+  assert.equal(result.outcomes.baseline.ending, 600_000);
+  assert.ok(Object.values(result.outcomes).every(option => option == null || option.ledger.length === 12));
 });
 
 test('tails after week 20 are reported and excluded from available cash', () => {
