@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+dist
+.vite
+.env
+.env.*
+*.local
+*.log
+*.pdf
+*.docx
+*.md
