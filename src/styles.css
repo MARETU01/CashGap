@@ -99,7 +99,19 @@ button > svg, p > svg { flex-shrink: 0; }
 .primary-button:hover { background: var(--primary-dark); }
 .secondary-button { background: var(--white); color: var(--ink); border-color: var(--border); }
 .secondary-button:hover { background: #f3f4fa; }
-.language-switch { margin-left: auto; }
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  min-height: 40px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.github-link:hover, .github-link:focus-visible { color: var(--primary); background: #f3f4fa; }
 .language-switch svg { color: var(--primary); }
 
 .scenario-control { position: relative; color: var(--muted); }
@@ -438,37 +450,36 @@ h3 { font-size: 15px; line-height: 1.4; }
   .summary-metrics small { display: inline; }
 }
 
-@media (max-width: 725px) {
+@media (max-width: 850px) {
   .topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    flex-wrap: wrap;
     gap: 6px 10px;
     padding-block: 7px;
   }
-  .header-actions { display: contents; }
-  .brand { grid-area: 1 / 1; }
-  .language-switch { grid-area: 1 / 2; min-height: 36px; }
-  .scenario-actions { grid-area: 2 / 1; gap: 6px; }
+  .github-link { min-height: 36px; padding-inline: 0; }
+  .language-switch { min-height: 36px; }
+  .header-actions { flex-basis: 100%; }
+  .scenario-actions { flex: 1; min-width: 0; gap: 6px; }
   .scenario-control { flex: 1; min-width: 0; max-width: 150px; }
   .scenario-control select { width: 100%; }
-  .ledger-trigger { grid-area: 2 / 2; }
   .results-section { scroll-margin-top: 108px; }
 }
 
 @media (max-width: 450px) {
-  .preset-trigger { padding-inline: 8px; font-size: 12px; }
-  .preset-trigger svg { display: none; }
+  .github-link { font-size: 13px; }
+  .language-switch { padding-inline: 8px; }
+  .preset-trigger, .ledger-trigger { padding-inline: 8px; font-size: 12px; }
+  .preset-trigger svg, .ledger-trigger svg { display: none; }
 }
 
 @media (max-width: 370px) {
   .shell { width: calc(100% - 20px); }
   .brand { gap: 5px; font-size: 19px; }
   .brand-mark { width: 29px; height: 29px; }
+  .github-link svg { display: none; }
   .scenario-control select { padding-left: 7px; padding-right: 20px; }
   .scenario-control .scenario-icon { display: none; }
   .scenario-control .scenario-chevron { right: 5px; }
-  .ledger-trigger { padding-inline: 7px; font-size: 12px; }
-  .ledger-trigger svg { display: none; }
   .order-card, .chart-panel, .summary-panel { padding-inline: 10px; }
   .order-fields { gap: 8px 6px; }
   .option-controls button { font-size: 11px; }

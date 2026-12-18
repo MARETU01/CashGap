@@ -2,6 +2,7 @@ const strings = {
   'zh-CN': {
     title: 'CashGap · 接单现金流预测',
     description: 'CashGap 接单现金流预测。比较接单、错峰和回款条件对每周现金的影响。',
+    githubLink: '在新标签页打开 CashGap 的 GitHub 仓库',
     switchLanguage: '切换界面语言至 {language}',
     studio: '自由工作室·双候选订单',
     heading: '接单现金流预测',
@@ -127,6 +128,7 @@ const strings = {
   en: {
     title: 'CashGap · Order cash flow forecast',
     description: 'Compare how taking, staggering or changing payment terms for orders affects weekly cash.',
+    githubLink: 'Open the CashGap repository on GitHub in a new tab',
     switchLanguage: 'Switch language to {language}',
     studio: 'Independent studio · Two candidate orders',
     heading: 'Order cash flow forecast',

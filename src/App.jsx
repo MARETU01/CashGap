@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDownRight, ArrowRight, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleAlert,
+  ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleAlert,
   CircleCheck, ClipboardList, Download, GitBranch, Info, Languages, Layers3, RotateCcw, ShieldCheck, SlidersHorizontal,
   Table2, Wallet, X,
 } from 'lucide-react';
@@ -303,6 +303,16 @@ export default function App() {
       <header className="site-header">
         <div className="shell topbar">
           <div className="brand"><span className="brand-mark"><ChartNoAxesCombined size={21} strokeWidth={2.35} /></span><span>Cash<span>Gap</span></span></div>
+          <a
+            className="github-link"
+            href="https://github.com/MARETU01/CashGap"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('githubLink')}
+            title={t('githubLink')}
+          >
+            GitHub <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
           <button type="button" className="secondary-button language-switch" aria-label={t('switchLanguage', { language: nextLanguageLabel })} onClick={() => setLanguage(nextLanguage)}>
             <Languages size={17} /> <span lang={nextLanguage}>{nextLanguageLabel}</span>
           </button>
