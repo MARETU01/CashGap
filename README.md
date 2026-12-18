@@ -1,62 +1,66 @@
 # CashGap
 
-CashGap 是给小工作室演示接单决策的中文网页。它根据当前现金、支出、应收和候选订单的付款条件，计算每周余额，并比较五种接单方案。
+**English** · [简体中文](./README.zh-CN.md) · [Live demo](https://maretu01.github.io/CashGap/)
 
-## 运行
+CashGap helps small studios decide whether they can cover expenses while waiting for a client’s final payment. Enter the cash outlay and payment terms for two potential orders, then compare weekly balances across five options — no new orders, only A, only B, both orders, or B before A.
 
-使用 Node.js 26，本项目在 Node.js 26.14.0 和 npm 12.2.3 上验证。
+## Run the demo
+
+Open the [live demo](https://maretu01.github.io/CashGap/) or install Node.js 26 and run these commands in the project folder containing `package.json`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-开发和构建预览的默认地址都是 http://localhost:6127/。运行 `npm test` 验证计算规则，运行 `npm run build` 生成 `dist/`，在构建后可用 `npm run preview` 预览。
+Open <http://localhost:6127/> for the local version. Select **English** in the header to switch from Chinese. The browser remembers your language preference.
 
-页眉的「加载示例」会恢复完整的示例账本和订单。English / 简体中文按钮会切换界面语言，并在当前浏览器中记住选择。
+## Try the sample
 
-## GitHub Pages
+1. Select **Load sample** and open **Cash assumptions**. Check that cash on hand is ¥22,000 and the safety floor is ¥7,000, then close the panel.
+2. Review **Only A**. Cash falls ¥200 below the safety floor in week 9, reaches a low of −¥3,000 in week 15, and recovers to ¥22,200 when the final payment arrives in week 16.
+3. Under **Order A payment terms**, check two independent options. Keeping the current payment term requires at least 40% upfront. Keeping the current prepayment allows a payment term of up to 49 days.
+4. Change **Payment term** for Order A from 98 to 49 days. The result should change to **Feasible**. Expand **Compare more options** to review all five options and export the results as JSON.
 
-[在线演示](https://maretu01.github.io/CashGap/) · [部署记录](https://github.com/MARETU01/CashGap/actions/workflows/deploy.yml)
+**Data and AI disclosure**
 
-每次推送到 `main` 时，GitHub Actions 会使用 Node.js 26 安装依赖、运行测试并构建。全部通过后，只发布 `dist/` 目录。也可以在 Actions 中选择「Deploy to GitHub Pages」手动运行。
+The demo uses simulated data. Users enter cash outlays, and all calculations run in the browser. The results are for demonstration purposes only. The team used OpenAI Codex to help write and verify the demo code.
 
-首次配置时，在[仓库的 Pages 设置](https://github.com/MARETU01/CashGap/settings/pages)中将 Source 设为 GitHub Actions。Pages 部署使用 GitHub 自动提供的权限，无需添加 Secret。Vite 使用相对路径，支持 GitHub Pages 的 `/CashGap/` 子目录和 Docker 的根路径。
+<details>
+<summary>How the forecast works</summary>
 
-## Docker 镜像
+- Prepayments arrive in the start week. Cash outlays are spread over the order duration to the nearest cent. The final payment arrives in the completion week plus `ceil(payment term in days / 7)` weeks. An option is feasible if every week ends at or above the safety floor.
+- All five options share an 8–20 week forecast. Order cash flows, receivables, and the first charge for each expense determine the initial forecast length. Recurring expenses count within that period. Final payments after week 20 are excluded. The conservative scenario delays each receivable by one week.
+- For **B before A**, the forecast checks each schedule through the end of the initial forecast or the last cash flow, whichever comes later. It skips schedules with an outlay or final payment for A after week 20. If a feasible schedule needs more weeks, the forecast extends for all five options.
 
-本地构建并运行，打开 http://localhost:6127/。
+</details>
+
+<details>
+<summary>Development, GitHub Pages, and Docker</summary>
+
+CashGap uses React 19, Vite 8, Canvas, and Lucide. It was tested with Node.js 26.14.0 and npm 12.2.3. Run `npm test` to check the forecast rules and `npm run build` to generate `dist/`. Stop the development server before running `npm run preview` on the same port.
+
+**GitHub Pages**
+
+Set Source to GitHub Actions in the [Pages settings](https://github.com/MARETU01/CashGap/settings/pages). No additional secrets are required. Each push to `main` installs dependencies, runs tests, builds the app, and publishes `dist/`. You can also run [Deploy to GitHub Pages](https://github.com/MARETU01/CashGap/actions/workflows/deploy.yml) manually. Vite uses relative paths so the app works under `/CashGap/` on Pages and at the root in Docker.
+
+**Docker**
+
+Run the published image and open <http://localhost:6127/>.
+
+```sh
+docker run --rm -p 6127:6127 maretu01/cashgap:latest
+```
+
+To build and run a local image from source, use the following commands.
 
 ```sh
 docker build -t cashgap:local .
 docker run --rm -p 6127:6127 cashgap:local
 ```
 
-GitHub Actions 会在推送 `v*` 版本标签时验证镜像，并将 Linux amd64 和 arm64 镜像发布到 Docker Hub 的 `maretu01/cashgap`。镜像包含版本标签和 `sha-<commit>`，只有最新稳定版更新 `latest`。
+Before publishing, set `DOCKERHUB_TOKEN` in [Actions Secrets](https://github.com/MARETU01/CashGap/settings/secrets/actions) to a Docker Hub token for `maretu01` with [Repo Read & Write access](https://docs.docker.com/security/access-tokens/reference/) to `maretu01/cashgap`.
 
-在 CashGap 的 Actions Secrets 新建仓库 Secret `DOCKERHUB_TOKEN`，值为 Docker Hub 用户 `maretu01` 的 Repo Read & Write 访问令牌。令牌对应的账号需要能推送 `maretu01/cashgap`。 [Actions Secrets](https://github.com/MARETU01/CashGap/settings/secrets/actions) · [Docker Hub 令牌权限](https://docs.docker.com/security/access-tokens/reference/)
+After pushing the commit to `main`, create and push a new version tag in the form `vX.Y.Z`. GitHub Actions verifies the image and publishes Linux amd64 and arm64 builds to Docker Hub with the version tag and `sha-<commit>`. Only the newest stable release updates `latest`.
 
-将提交推送到 `main` 后，推送版本标签触发发布。
-
-```sh
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-首次发布成功后可运行 `docker run --rm -p 6127:6127 maretu01/cashgap:latest`。
-
-## 演示流程
-
-1. 打开「账本假设」，核对 ¥22,000 当前现金、¥7,000 安全余额、固定支出和应收。
-2. 返回主界面，查看默认的「只接 A」。第 9 周首次出现 ¥200 缺口，第 15 周最低为 −¥3,000，第 16 周收到尾款后回到 ¥22,200。
-3. 把 A 的尾款账期从 98 天改为 49 天，查看重算后的结论。在「对比更多方案」查看五个方案并导出 JSON，或在「A 单谈判条件」试算最低预付和最长账期。恢复默认数据后，两项阈值分别为 40% 和 49 天。
-
-## 计算口径
-
-- 按周累计收支。预付款在开工周到账，垫付按工期平均分到各周并保留到分，尾款落在完工周加上 `ceil(账期天数 / 7)`。每周末余额达到安全线即通过当周检查。
-- 五方案共享 8–20 周窗口。订单收支、应收及每项支出的首次扣款周决定基础窗口，周期性支出在窗口内展开。错峰候选至少验算到基础窗口末周和自身最后现金事件中较晚的一周，超出 20 周的 A 尾款或垫付不参加错峰搜索。若可行错峰需要更长窗口，五方案一起延长。
-- 超出 20 周的尾款不计入窗口。保守情景将应收到账推迟 1 周。谈判条件固定其他订单参数，分别试算预付比例和账期。
-
-技术栈为 React 19、Vite 8、Canvas 和 Lucide。网页使用模拟数据，垫付金额由用户填写。计算全部在浏览器完成，仅供演示参考。
-
-AI 工具披露：本 Demo 的代码实现与验证使用了 OpenAI Codex。
+</details>
