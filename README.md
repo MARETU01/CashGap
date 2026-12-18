@@ -15,6 +15,14 @@ npm run dev
 
 页眉的「加载示例」会恢复完整的示例账本和订单。English / 简体中文按钮会切换界面语言，并在当前浏览器中记住选择。
 
+## GitHub Pages
+
+[在线演示](https://maretu01.github.io/CashGap/) · [部署记录](https://github.com/MARETU01/CashGap/actions/workflows/deploy.yml)
+
+每次推送到 `main` 时，GitHub Actions 会使用 Node.js 26 安装依赖、运行测试并构建。全部通过后，只发布 `dist/` 目录。也可以在 Actions 中选择「Deploy to GitHub Pages」手动运行。
+
+首次配置时，在[仓库的 Pages 设置](https://github.com/MARETU01/CashGap/settings/pages)中将 Source 设为 GitHub Actions。Pages 部署使用 GitHub 自动提供的权限，无需添加 Secret。Vite 使用相对路径，支持 GitHub Pages 的 `/CashGap/` 子目录和 Docker 的根路径。
+
 ## Docker 镜像
 
 本地构建并运行，打开 http://localhost:6127/。
