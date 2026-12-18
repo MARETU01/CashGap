@@ -6,14 +6,20 @@ CashGap 帮助小工作室在接单前判断现金能否撑到尾款到账。输
 
 ## 运行
 
-直接打开[在线演示](https://maretu01.github.io/CashGap/)，或安装 Node.js 26 后，在包含 `package.json` 的项目根目录运行以下命令。
+**离线运行** — 如果已收到 `CashGap-Offline.html`，直接双击，用 Chrome 或 Edge 打开即可。离线版首次打开时显示英文，点击页眉的 **简体中文** 可切换语言。无需联网、安装 Node.js 或启动服务器。只有访问 GitHub 链接时才需要网络。
+
+**在线运行** — 打开[在线演示](https://maretu01.github.io/CashGap/)。
+
+**从源码运行** — 安装 Node.js 26 后，在包含 `package.json` 的项目根目录运行以下命令。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开 <http://localhost:6127/>。点击页眉的 **English** 或 **简体中文** 切换语言，浏览器会记住选择。
+打开 <http://localhost:6127/>。点击页眉的 **English** 或 **简体中文** 切换语言。
+
+如需从源码生成单文件离线版，首次运行 `npm ci` 安装依赖，再执行 `npm run build:offline`。生成的 `offline/CashGap-Offline.html` 可单独复制到其他电脑使用。
 
 ## 试用示例
 

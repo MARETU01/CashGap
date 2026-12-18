@@ -23,10 +23,12 @@ const LANGUAGE_KEY = 'cashgap.language';
 
 function savedLanguage() {
   try {
-    return localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'zh-CN';
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved === 'en' || saved === 'zh-CN') return saved;
   } catch {
-    return 'zh-CN';
+    // Some browsers disable storage for files opened directly from disk.
   }
+  return document.documentElement.lang === 'en' ? 'en' : 'zh-CN';
 }
 
 function firstVisit() {

@@ -6,14 +6,20 @@ CashGap helps small studios decide whether they can cover expenses while waiting
 
 ## Run the demo
 
-Open the [live demo](https://maretu01.github.io/CashGap/) or install Node.js 26 and run these commands in the project folder containing `package.json`.
+**Offline** — If you received `CashGap-Offline.html`, double-click it to open it in Chrome or Edge. The file starts in English and runs on its own without internet access, Node.js, or a local server. Only the GitHub link needs a connection.
+
+**Online** — Open the [live demo](https://maretu01.github.io/CashGap/) and select **English** in the header.
+
+**From source** — Install Node.js 26 and run these commands in the folder containing `package.json`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open <http://localhost:6127/> for the local version. Select **English** in the header to switch from Chinese. The browser remembers your language preference.
+Open <http://localhost:6127/>. Use the language button in the header to switch between English and Chinese.
+
+To generate the standalone file from source, run `npm ci` once, then `npm run build:offline`. You can copy `offline/CashGap-Offline.html` to another computer by itself.
 
 ## Try the sample
 
