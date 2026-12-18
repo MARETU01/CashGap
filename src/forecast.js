@@ -108,6 +108,7 @@ function project(scenario, horizon, orders, { omitTail = false } = {}) {
   }));
   const tails = [];
   const laterTails = [];
+  const laterOutlays = [];
 
   function add(week, direction, amount, label, orderId) {
     if (week <= horizon && amount > 0) {
@@ -129,9 +130,14 @@ function project(scenario, horizon, orders, { omitTail = false } = {}) {
     add(timing.start, 'inflows', timing.prepaid, t('prepayEvent', { order: order.id }), order.id);
     const installment = Math.floor(order.upfrontCost / order.durationWeeks);
     const remainder = order.upfrontCost % order.durationWeeks;
+    let excluded = 0;
     for (let offset = 0; offset < order.durationWeeks; offset++) {
-      add(timing.start + offset, 'outflows', installment + Number(offset < remainder), t('outlayEvent', { order: order.id }), order.id);
+      const week = timing.start + offset;
+      const amount = installment + Number(offset < remainder);
+      if (week > horizon) excluded += amount;
+      else add(week, 'outflows', amount, t('outlayEvent', { order: order.id }), order.id);
     }
+    if (excluded) laterOutlays.push({ orderId: order.id, amount: excluded });
     if (!omitTail && timing.finalAmount > 0) {
       const tail = { orderId: order.id, week: timing.tailWeek, amount: timing.finalAmount };
       (tail.week <= horizon ? tails : laterTails).push(tail);
@@ -156,6 +162,7 @@ function project(scenario, horizon, orders, { omitTail = false } = {}) {
     feasible: !gap,
     tail: tails.toSorted((left, right) => right.week - left.week || right.amount - left.amount)[0] ?? null,
     laterTails,
+    laterOutlays,
   };
 }
 
@@ -196,12 +203,25 @@ function findStagger(scenario, baseHorizon) {
   };
 }
 
+function comparisonWindow(scenario) {
+  const baseHorizon = comparisonHorizon(scenario, scenario.orders);
+  const stagger = findStagger(scenario, baseHorizon);
+  return { horizon: stagger.horizon ?? baseHorizon, stagger };
+}
+
 function negotiation(scenario, horizon) {
   const [order] = scenario.orders;
+  // Editing A can shorten the forecast or enable a stagger that extends it.
+  // Evaluate each offer on the same shared window the user will see after editing.
+  function canTakeA(candidate) {
+    const trial = { ...scenario, orders: [candidate, scenario.orders[1]] };
+    const window = comparisonWindow(trial);
+    return project(trial, window.horizon, [candidate]).feasible;
+  }
+
   let minPrepay = null;
   for (let percent = 0; percent <= 100; percent += 5) {
-    const candidate = { ...order, prepayPercent: percent };
-    if (project(scenario, horizon, [candidate]).feasible) {
+    if (canTakeA({ ...order, prepayPercent: percent })) {
       minPrepay = percent;
       break;
     }
@@ -217,9 +237,7 @@ function negotiation(scenario, horizon) {
   const latestDays = timing.finalAmount ? (MAX_WEEKS - timing.completion) * 7 : -1;
   let term = null;
   for (let days = latestDays; days >= 0; days -= 7) {
-    const candidate = { ...order, paymentTermDays: days };
-    const evaluationHorizon = Math.max(horizon, comparisonHorizon(scenario, [candidate]));
-    if (project(scenario, evaluationHorizon, [candidate]).feasible) {
+    if (canTakeA({ ...order, paymentTermDays: days })) {
       term = days;
       break;
     }
@@ -230,9 +248,7 @@ function negotiation(scenario, horizon) {
 export function forecast(input, conservative = false, language = 'zh-CN') {
   const scenario = normalizeScenario(input, conservative, locales[language]);
   const [a, b] = scenario.orders;
-  const baseHorizon = comparisonHorizon(scenario, [a, b]);
-  const stagger = findStagger(scenario, baseHorizon);
-  const horizon = stagger.horizon ?? baseHorizon;
+  const { horizon, stagger } = comparisonWindow(scenario);
   return {
     horizon,
     cash: scenario.cash,

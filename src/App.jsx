@@ -5,9 +5,10 @@ import {
   Table2, Wallet, X,
 } from 'lucide-react';
 import BalanceChart from './BalanceChart.jsx';
+import { chartCaption } from './chartCaption.js';
 import { NumberField } from './Fields.jsx';
 import Ledger from './Ledger.jsx';
-import { forecast, LIMITS, MAX_WEEKS, MIN_WEEKS, OPTIONS, SAMPLE } from './forecast.js';
+import { forecast, LIMITS, MAX_WEEKS, OPTIONS, SAMPLE } from './forecast.js';
 import { itemName, locales } from './i18n.js';
 
 const ORDER_FIELDS = [
@@ -79,14 +80,12 @@ function Status({ option, t }) {
   return <span className={`status ${feasible ? 'status-safe' : 'status-risk'}`}><Icon size={14} />{t(!option ? 'noStagger' : feasible ? 'feasible' : 'shortfall')}</span>;
 }
 
-function chartCaption(horizon, plannedA, currentTail) {
-  if (horizon <= MIN_WEEKS) {
-    return currentTail ? 'shortChartTail' : 'shortChart';
-  }
-  if (plannedA.finalAmount > 0 && plannedA.tailWeek > MIN_WEEKS && plannedA.tailWeek <= MAX_WEEKS) {
-    return 'longChartTail';
-  }
-  return 'longChart';
+function OutlayWarnings({ option, locale }) {
+  return option?.laterOutlays.map(({ orderId, amount }) => (
+    <p className="chart-note" key={orderId}>
+      {locale.t('lateOutlay', { order: orderId, amount: locale.money(amount), max: MAX_WEEKS })}
+    </p>
+  ));
 }
 
 function ForecastChart({ data, option, selected, locale }) {
@@ -100,10 +99,11 @@ function ForecastChart({ data, option, selected, locale }) {
       {option ? (
         <>
           <BalanceChart key={selected} option={option} safety={data.safety} locale={locale} />
-          <figcaption>{t(chartCaption(data.horizon, data.timings.A, option.tail))}</figcaption>
+          <figcaption>{chartCaption(data, selected, t)}</figcaption>
           {option.laterTails.map(tail => (
             <p className="chart-note" key={tail.orderId}>{t('lateTail', { order: tail.orderId, week: tail.week, max: MAX_WEEKS })}</p>
           ))}
+          <OutlayWarnings option={option} locale={locale} />
         </>
       ) : (
         <div className="chart-empty">
@@ -226,7 +226,10 @@ function Comparison({ data, scenario, selected, onSelect, locale }) {
                       <button className="option-link" type="button" aria-pressed={selected === id} onClick={() => onSelect(id)}>{t(`option_${id}`)}<ArrowRight size={14} /></button>
                       {id === 'stagger' && data.stagger.start && <small>{t('earliestStart', { week: data.stagger.start })}</small>}
                     </th>
-                    <td><Status option={option} t={t} /></td>
+                    <td>
+                      <Status option={option} t={t} />
+                      <OutlayWarnings option={option} locale={locale} />
+                    </td>
                     <td>{option ? money(option.low.balance) : '—'}</td>
                     <td>{option?.gap ? t('week', { week: option.gap.week }) : option ? t('none') : '—'}</td>
                     <td>{option ? money(option.gap?.amount ?? 0) : '—'}</td>

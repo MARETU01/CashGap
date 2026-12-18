@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { chartCaption } from '../src/chartCaption.js';
 import { forecast, SAMPLE } from '../src/forecast.js';
+import { locales } from '../src/i18n.js';
 
 test('the default demo matches the 16-week ledger and the negotiation thresholds', () => {
   const result = forecast(SAMPLE);
@@ -25,6 +27,77 @@ test('a feasible stagger extends the shared horizon to include its tail', () => 
   assert.equal(result.outcomes.stagger.tail.week, 17);
   assert.equal(result.horizon, 17);
   assert.ok(Object.values(result.outcomes).every(option => option.ledger.length === 17));
+});
+
+test('chart captions describe the selected option and its actual final payment', () => {
+  for (const [language, { t }] of Object.entries(locales)) {
+    const result = forecast(SAMPLE, false, language);
+    assert.equal(chartCaption(result, 'a', t), t('longChartTail'));
+    assert.equal(chartCaption(result, 'baseline', t), t('longChart'));
+    assert.equal(chartCaption(result, 'b', t), t('chartPayment', { order: 'B', week: 3 }));
+    assert.equal(chartCaption(result, 'both', t), t('chartPayment', { order: 'A', week: 16 }));
+    const staggered = forecast({ ...SAMPLE, cash: 40_000 }, false, language);
+    assert.equal(chartCaption(staggered, 'stagger', t), t('chartPayment', { order: 'A', week: 17 }));
+    const custom = forecast({ ...SAMPLE, expenses: [] }, false, language);
+    assert.equal(chartCaption(custom, 'a', t), t('chartPayment', { order: 'A', week: 16 }));
+  }
+});
+
+test('a full deposit does not hide a later shortfall when testing lower deposits', () => {
+  const input = structuredClone(SAMPLE);
+  const a = input.orders[0];
+  a.prepayPercent = 100;
+  const result = forecast(input);
+  assert.equal(result.horizon, 8);
+  assert.equal(result.negotiation.minPrepay, 40);
+  a.prepayPercent = result.negotiation.minPrepay;
+  assert.equal(forecast(input).outcomes.a.low.balance, 740_000);
+  a.prepayPercent -= 5;
+  assert.equal(forecast(input).outcomes.a.low.balance, 610_000);
+});
+
+test('negotiation allows an earlier payment to shorten the shared forecast', () => {
+  const input = structuredClone(SAMPLE);
+  const a = input.orders[0];
+  a.amount = 10_000;
+  const { negotiation } = forecast(input);
+  assert.equal(negotiation.term, 49);
+  a.paymentTermDays = negotiation.term;
+  const result = forecast(input);
+  assert.equal(result.horizon, 10);
+  assert.equal(result.outcomes.a.feasible, true);
+  a.paymentTermDays++;
+  assert.equal(forecast(input).outcomes.a.gap.week, 9);
+});
+
+test('a term is rejected if the stagger extends the comparison past a shortfall', () => {
+  const input = structuredClone(SAMPLE);
+  input.cash = 33_000;
+  input.orders[0].amount = 4_000;
+  const result = forecast(input);
+  assert.equal(result.negotiation.term, 98);
+  assert.equal(result.outcomes.a.feasible, true);
+  input.orders[0].paymentTermDays = 105;
+  const longer = forecast(input);
+  assert.equal(longer.horizon, 18);
+  assert.equal(longer.outcomes.a.gap.amount, 140_000);
+  assert.equal(longer.negotiation.term, 98);
+});
+
+test('outlays beyond week 20 are reported per option without double counting cents', () => {
+  const input = structuredClone(SAMPLE);
+  input.cash = 40_000;
+  Object.assign(input.orders[0], { plannedStartWeek: 20, prepayPercent: 100, upfrontCost: 40_000.01 });
+  const { outcomes } = forecast(input);
+  assert.equal(outcomes.a.feasible, true);
+  assert.equal(outcomes.a.ending, 1_699_999);
+  assert.deepEqual(outcomes.a.laterTails, []);
+  assert.deepEqual(outcomes.a.laterOutlays, [{ orderId: 'A', amount: 2_000_000 }]);
+  assert.deepEqual(outcomes.both.laterOutlays, outcomes.a.laterOutlays);
+  assert.deepEqual(outcomes.baseline.laterOutlays, []);
+  assert.deepEqual(outcomes.b.laterOutlays, []);
+  input.orders[0].plannedStartWeek = 19;
+  assert.deepEqual(forecast(input).outcomes.a.laterOutlays, []);
 });
 
 test('stagger cannot stop evaluating before a later cash event in the shared window', () => {
